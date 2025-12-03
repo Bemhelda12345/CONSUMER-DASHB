@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📅 Payment Status Calendar - FETRACK</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            max-width: 700px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #1e3c72;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .year-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .year-controls button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .year-controls button:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .year-display {
+            text-align: center;
+            color: #1e3c72;
+            font-weight: 700;
+            font-size: 1.3rem;
+            min-width: 150px;
+        }
+
+        .months-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .month-card {
+            padding: 1rem;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .month-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        .month-name {
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .payment-status {
+            font-weight: 700;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+
+        .status-paid {
+            background: rgba(34, 197, 94, 0.2);
+            color: #16a34a;
+        }
+
+        .status-pending {
+            background: rgba(251, 146, 60, 0.2);
+            color: #ea580c;
+        }
+
+        .status-overdue {
+            background: rgba(239, 68, 68, 0.2);
+            color: #dc2626;
+        }
+
+        .status-no-data {
+            background: rgba(107, 114, 128, 0.2);
+            color: #4b5563;
+        }
+
+        .legend {
+            padding: 1rem;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid #3b82f6;
+            margin-bottom: 1.5rem;
+        }
+
+        .legend h3 {
+            color: #1e3c72;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .legend-paid {
+            background: rgba(34, 197, 94, 0.3);
+            border: 2px solid #16a34a;
+        }
+
+        .legend-pending {
+            background: rgba(251, 146, 60, 0.3);
+            border: 2px solid #ea580c;
+        }
+
+        .legend-overdue {
+            background: rgba(239, 68, 68, 0.3);
+            border: 2px solid #dc2626;
+        }
+
+        .close-btn {
+            display: block;
+            width: 100%;
+            padding: 0.75rem;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .close-btn:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .loading {
+            text-align: center;
+            color: #666;
+            padding: 2rem;
+        }
+
+        .error {
+            text-align: center;
+            color: #ef4444;
+            padding: 2rem;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 1.4rem;
+            }
+
+            .months-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+            }
+
+            .month-card {
+                padding: 0.75rem;
+            }
+
+            .month-name {
+                font-size: 0.8rem;
+            }
+
+            .payment-status {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📅 Payment Status Calendar</h1>
+        
+        <div class="year-controls">
+            <button id="prev-year">◀ Previous Year</button>
+            <div class="year-display" id="year-display">Loading...</div>
+            <button id="next-year">Next Year ▶</button>
+        </div>
+
+        <div id="calendar-content" class="months-grid">
+            <div class="loading">Loading payment data...</div>
+        </div>
+
+        <div class="legend">
+            <h3><strong>Payment Status Legend:</strong></h3>
+            <div class="legend-item">
+                <div class="legend-box legend-paid"></div>
+                <span>✓ Paid - Bill has been paid</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box legend-pending"></div>
+                <span>⏳ Pending - Bill awaiting payment</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box legend-overdue"></div>
+                <span>✗ Overdue - Payment deadline passed</span>
+            </div>
+        </div>
+
+        <button class="close-btn" onclick="window.close()">Close Calendar</button>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js';
+        import { getDatabase, ref, get } from 'https://www.gstatic.com/firebasejs/10.4.0/firebase-database.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js';
+
+        // Firebase config
+        const firebaseConfig = {
+            apiKey: "AIzaSyBhqQJjdlXuPKJK5Y9qEH_W9nWyXsGLBnA",
+            authDomain: "electricitytracker-8daa0.firebaseapp.com",
+            databaseURL: "https://electricitytracker-8daa0-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "electricitytracker-8daa0",
+            storageBucket: "electricitytracker-8daa0.appspot.com",
+            messagingSenderId: "540481332149",
+            appId: "1:540481332149:web:a4c9b77b91f48c0c01d09c"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        const auth = getAuth(app);
+
+        let currentYear = new Date().getFullYear();
+
+        const yearDisplay = document.getElementById('year-display');
+        const calendarContent = document.getElementById('calendar-content');
+        const prevBtn = document.getElementById('prev-year');
+        const nextBtn = document.getElementById('next-year');
+
+        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
+                          'July', 'August', 'September', 'October', 'November', 'December'];
+
+        async function renderCalendar() {
+            const user = auth.currentUser;
+            if (!user) {
+                calendarContent.innerHTML = '<div class="error" style="grid-column: 1/-1;">Please sign in to view the payment calendar</div>';
+                return;
+            }
+
+            yearDisplay.textContent = currentYear;
+
+            try {
+                // Get user's phone number
+                const profileRef = ref(database, `users/${user.uid}/profile`);
+                const profileSnapshot = await get(profileRef);
+                const phoneNumber = profileSnapshot.exists() ? profileSnapshot.val().phone : null;
+                const userIdentifier = phoneNumber || user.uid;
+
+                // Fetch payment data
+                const paymentsRef = ref(database, `devices/${userIdentifier}/payments`);
+                const snapshot = await get(paymentsRef);
+
+                const paymentData = {};
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    for (const monthKey in data) {
+                        paymentData[monthKey] = data[monthKey];
+                    }
+                }
+
+                // Build calendar HTML for all 12 months
+                let html = '';
+                for (let month = 0; month < 12; month++) {
+                    const monthStr = `${currentYear}-${String(month + 1).padStart(2, '0')}`;
+                    const paymentStatus = paymentData[monthStr];
+
+                    let statusText = 'No Data';
+                    let statusClass = 'status-no-data';
+
+                    if (paymentStatus) {
+                        if (paymentStatus.paid === true || paymentStatus.status === 'paid') {
+                            statusText = '✓ Paid';
+                            statusClass = 'status-paid';
+                        } else if (paymentStatus.status === 'overdue') {
+                            statusText = '✗ Overdue';
+                            statusClass = 'status-overdue';
+                        } else {
+                            statusText = '⏳ Pending';
+                            statusClass = 'status-pending';
+                        }
+                    }
+
+                    html += `
+                        <div class="month-card">
+                            <div class="month-name">${monthNames[month]}</div>
+                            <div class="payment-status ${statusClass}">${statusText}</div>
+                        </div>
+                    `;
+                }
+
+                calendarContent.innerHTML = html;
+            } catch (error) {
+                console.error('Error rendering calendar:', error);
+                calendarContent.innerHTML = '<div class="error" style="grid-column: 1/-1;">Error loading payment data</div>';
+            }
+        }
+
+        prevBtn.addEventListener('click', () => {
+            currentYear--;
+            renderCalendar();
+        });
+
+        nextBtn.addEventListener('click', () => {
+            currentYear++;
+            renderCalendar();
+        });
+
+        // Initial render
+        renderCalendar();
+    </script>
+</body>
+</html>
+
